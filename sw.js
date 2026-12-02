@@ -7,12 +7,13 @@
 
 const SHARE_DB_NAME = 'watodrive-share-db';   // same DB as previous version -> pending shares survive updates
 const SHARE_STORE   = 'pending-files';
-const CACHE_NAME    = 'rls-pwa-shell-v28';
+const CACHE_NAME    = 'rls-pwa-shell-v31';
 
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/app.js',
+  '/qr.js',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
@@ -124,9 +125,11 @@ self.addEventListener('fetch', (event) => {
   }
 
   // ── Static assets: stale-while-revalidate ──
+  // ignoreSearch: the page requests "/app.js?v=29" but the cache stores
+  // "/app.js" — without it the app shell could never load app.js offline.
   if (req.method === 'GET' && (url.pathname === '/' || SHELL_ASSETS.includes(url.pathname))) {
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
         const net = fetch(req)
           .then((res) => {
             if (res && res.ok) {
